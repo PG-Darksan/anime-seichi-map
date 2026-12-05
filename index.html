@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>アニメ・漫画 聖地巡礼マップ — 全国＆海外の名作ロケ地を地図で探索 | Seichi Atlas</title>
+  <meta
+    name="description"
+    content="『君の名は。』『ぼっち・ざ・ろっく！』『SLAM DUNK』『ゆるキャン△』『ゴールデンカムイ』『響け！ユーフォニアム』など、日本全国・海外の名作アニメ・漫画・劇場版の聖地スポットをインタラクティブ地図で一覧表示。作品別巡礼ルート・現在地検索・巡礼スタンプ手帳に対応。"
+  />
+  <meta property="og:title" content="アニメ・漫画 聖地巡礼マップ — 全国＆海外の名作ロケ地を地図で探索" />
+  <meta
+    property="og:description"
+    content="北海道から沖縄、さらにヨーロッパや台湾まで、アニメ・漫画・劇場版の聖地スポットを地図上で検索・ルート表示・巡礼記録できる無料Webアプリ。"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pg-darksan.github.io/anime-seichi-map/" />
+  <meta name="theme-color" content="#c83e2b" />
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet & MarkerCluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "アニメ・漫画 聖地巡礼マップ",
+    "alternateName": "Seichi Atlas",
+    "url": "https://pg-darksan.github.io/anime-seichi-map/",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ja",
+    "description": "日本全国および海外のアニメ・漫画・劇場版の聖地（ロケ地・モデル地）をインタラクティブ地図で検索し、作品別の巡礼ルート表示や訪問スタンプ記録ができるWebアプリ。"
+  }
+  </script>
+</head>
+<body>
+  <!-- ======================================================================
+       HEADER NAVIGATION
+       ====================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="header-left">
+      <a href="./" class="brand" aria-label="アニメ・漫画 聖地巡礼マップ トップ">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="34" height="34" />
+        <div class="brand-titles">
+          <h1 class="brand-title">聖地巡礼マップ</h1>
+          <span class="brand-sub">Anime &amp; Manga Seichi Atlas</span>
+        </div>
+      </a>
+
+      <div class="header-stat-pill" id="header-stat-pill" aria-live="polite">
+        <span>表示中</span>
+        <strong id="header-visible-count">0</strong>
+        <span>/</span>
+        <span id="header-total-count">0</span>
+        <span>スポット</span>
+      </div>
+
+      <nav class="header-nav" aria-label="ページ内ナビゲーション">
+        <a href="#map-section" class="header-nav-link">地図で探す</a>
+        <a href="#works-directory" class="header-nav-link">作品別ガイド</a>
+        <a href="#stampbook-section" class="header-nav-link">巡礼手帳</a>
+        <a href="#etiquette-guide" class="header-nav-link">巡礼マナー</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <a href="#stampbook-section" class="stamp-pill-btn" id="header-stamp-link" title="巡礼手帳を見る">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="stamp-pill-text">巡礼済み</span>
+        <span class="mono-num" id="header-visited-count">0</span>
+      </a>
+
+      <div class="header-visitor-pill" title="累計来客数（リアルタイム集計）">
+        <span class="vc-dot" id="header-vc-dot" aria-hidden="true"></span>
+        <span>来客</span>
+        <span class="header-visitor-count" id="header-visitor-count">-----</span>
+      </div>
+
+      <button type="button" class="btn-icon" id="locate-me-header-btn" title="現在地から近い聖地を探す" aria-label="現在地から近い聖地を探す">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+          <circle cx="12" cy="12" r="8" stroke-opacity="0.45"/>
+        </svg>
+      </button>
+
+      <button type="button" class="btn-icon" id="theme-toggle-btn" title="ライト／ダークテーマ切替" aria-label="ライト／ダークテーマ切替">
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+        </svg>
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Map / List Switcher -->
+  <div class="mobile-view-bar" id="mobile-view-bar" role="tablist" aria-label="表示モード切替">
+    <button type="button" class="mobile-view-tab is-active" id="mobile-tab-map" role="tab" aria-selected="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+        <line x1="8" y1="2" x2="8" y2="18"/>
+        <line x1="16" y1="6" x2="16" y2="22"/>
+      </svg>
+      地図を見る
+    </button>
+    <button type="button" class="mobile-view-tab" id="mobile-tab-list" role="tab" aria-selected="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6"/>
+        <line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/>
+        <line x1="3" y1="12" x2="3.01" y2="12"/>
+        <line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      一覧・検索（<span id="mobile-list-count">0</span>）
+    </button>
+  </div>
+
+  <!-- ======================================================================
+       MAIN INTERACTIVE MAP WORKSPACE
+       ====================================================================== -->
+  <main>
+    <section class="map-workspace" id="map-section" aria-label="聖地巡礼インタラクティブマップ">
+      <!-- Left Sidebar: Search, Filters & Spot List -->
+      <aside class="sidebar" id="sidebar" aria-label="聖地検索とスポット一覧">
+        <div class="sidebar-controls">
+          <div class="search-box">
+            <span class="search-box-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="作品名・聖地・都道府県・駅名で検索…"
+              autocomplete="off"
+              aria-label="作品名、聖地名、都道府県、駅名で検索"
+            />
+            <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="検索をクリア" hidden>
+              ✕
+            </button>
+          </div>
+
+          <div class="media-pills" id="media-pills" role="group" aria-label="メディア区分フィルター">
+            <button type="button" class="media-pill is-active" data-media="all">すべて</button>
+            <button type="button" class="media-pill" data-media="anime">アニメ</button>
+            <button type="button" class="media-pill" data-media="manga">漫画</button>
+            <button type="button" class="media-pill" data-media="movie">劇場版</button>
+          </div>
+
+          <div class="filter-grid">
+            <select id="region-filter" class="filter-select" aria-label="エリアで絞り込み">
+              <option value="all">全エリア（全国＋海外）</option>
+              <option value="japan">日本国内のみ</option>
+              <option value="hokkaido-tohoku">北海道・東北</option>
+              <option value="kanto">関東</option>
+              <option value="chubu">中部</option>
+              <option value="kinki">近畿</option>
+              <option value="chugoku-shikoku">中国・四国</option>
+              <option value="kyushu-okinawa">九州・沖縄</option>
+              <option value="overseas">海外の名作聖地</option>
+            </select>
+
+            <select id="genre-filter" class="filter-select" aria-label="ジャンルで絞り込み">
+              <option value="all">全ジャンル</option>
+              <option value="slice-of-life">青春・日常</option>
+              <option value="music">音楽・バンド</option>
+              <option value="sports">スポーツ</option>
+              <option value="action">バトル・SF</option>
+              <option value="romance">恋愛・ドラマ</option>
+              <option value="mystery">ミステリー・伝奇</option>
+              <option value="fantasy">ファンタジー・冒険</option>
+            </select>
+
+            <select id="status-filter" class="filter-select" aria-label="巡礼ステータスで絞り込み">
+              <option value="all">巡礼ステータス：すべて</option>
+              <option value="visited">巡礼済みのみ</option>
+              <option value="want">行きたいリストのみ</option>
+              <option value="unvisited">未訪問のみ</option>
+            </select>
+
+            <select id="sort-select" class="filter-select" aria-label="並び替え">
+              <option value="popular">人気・定番順</option>
+              <option value="north-south">北から南順</option>
+              <option value="work">作品名順</option>
+              <option value="year-desc">新しい作品順</option>
+              <option value="distance" id="sort-distance-option" disabled>現在地から近い順</option>
+            </select>
+          </div>
+
+          <!-- Popular Works Quick Filter Chips -->
+          <div class="work-chips-wrap" id="work-chips-wrap" aria-label="人気作品クイックフィルター"></div>
+
+          <!-- Active Work Route Mode Indicator -->
+          <div class="route-active-bar" id="route-active-bar" hidden>
+            <div class="route-active-info">
+              <strong id="route-active-work">作品ルート表示中</strong>
+              <span id="route-active-desc">巡礼ルートを地図上にライン表示しています</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="clear-work-route-btn">解除</button>
+          </div>
+        </div>
+
+        <div class="list-meta-row">
+          <span class="list-meta-count">
+            該当 <strong id="list-visible-count">0</strong> 件（<span id="list-works-count">0</span> 作品）
+          </span>
+          <button type="button" class="reset-filters-link" id="reset-filters-btn" hidden>
+            条件をリセット
+          </button>
+        </div>
+
+        <div class="spot-list" id="spot-list" role="list" aria-label="聖地スポット一覧"></div>
+
+        <!-- Subtle Sponsor Strip in Sidebar Footer -->
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="sidebar-ad-strip"
+          id="ad-sidebar-cta"
+          aria-label="PR：HisatorNotebook 公式サイト"
+        >
+          <img src="./assets/hisator-logo.png" alt="HisatorNotebook" class="sidebar-ad-icon" width="30" height="30" loading="lazy" />
+          <div class="sidebar-ad-text">
+            <div>
+              <span class="sidebar-ad-label">PR</span>
+              <span class="sidebar-ad-title">HisatorNotebook</span>
+            </div>
+            <div class="sidebar-ad-sub">聖地旅のしおり・地図・PDF・動画整理を1アプリで</div>
+          </div>
+          <span class="sidebar-ad-arrow" aria-hidden="true">↗</span>
+        </a>
+      </aside>
+
+      <!-- Right Stage: Leaflet Map + Floating Controls + Slide-Over Detail Sheet -->
+      <div class="map-stage">
+        <div id="seichi-map" role="application" aria-label="アニメ・漫画聖地インタラクティブ地図"></div>
+
+        <!-- Top-Right Floating Controls -->
+        <div class="map-floating-top">
+          <button type="button" class="map-control-pill" id="fit-japan-btn" title="日本全体を表示">
+            🇯🇵 日本全体
+          </button>
+          <button type="button" class="map-control-pill" id="fit-overseas-btn" title="海外スポットを表示">
+            🌍 海外聖地
+          </button>
+          <button type="button" class="map-control-pill" id="fit-filtered-btn" title="絞り込み結果に合わせる">
+            全体フィット
+          </button>
+          <select id="tile-layer-select" class="tile-select" aria-label="地図スタイル切替">
+            <option value="osm" selected>標準地図（OpenStreetMap）</option>
+            <option value="gsi-pale">淡色地図（国土地理院・日本）</option>
+            <option value="osm-dark">ダーク地図（OSM ダーク調）</option>
+            <option value="gsi-photo">航空写真（国土地理院）</option>
+          </select>
+        </div>
+
+        <!-- Bottom-Left Genre Legend -->
+        <div class="map-legend" id="map-legend" aria-label="ジャンル凡例（クリックで絞込）"></div>
+
+        <!-- Slide-Over Spot Detail Drawer -->
+        <aside class="detail-drawer" id="detail-drawer" aria-label="聖地スポット詳細" aria-hidden="true">
+          <div class="detail-header">
+            <button type="button" class="detail-close-btn" id="detail-close-btn" aria-label="詳細を閉じる">
+              ✕
+            </button>
+            <div class="detail-meta-row" id="detail-meta-row"></div>
+            <p class="detail-work-heading" id="detail-work-heading"></p>
+            <h2 class="detail-spot-name" id="detail-spot-name"></h2>
+            <div class="detail-location-sub" id="detail-location-sub"></div>
+          </div>
+
+          <div class="detail-body">
+            <div class="detail-stamp-actions">
+              <button type="button" class="stamp-action-btn" id="detail-visited-btn">
+                ✓ 巡礼済みにする
+              </button>
+              <button type="button" class="stamp-action-btn" id="detail-want-btn">
+                ★ 行きたいに追加
+              </button>
+            </div>
+
+            <div class="detail-scene-box">
+              <h3 class="detail-scene-headline" id="detail-scene-headline"></h3>
+              <p class="detail-description" id="detail-description"></p>
+            </div>
+
+            <div>
+              <h3 class="detail-block-title">アクセス・現地情報</h3>
+              <ul class="detail-info-list" id="detail-info-list"></ul>
+            </div>
+
+            <div class="detail-etiquette-box" id="detail-etiquette-box"></div>
+
+            <div>
+              <h3 class="detail-block-title">座標・外部マップ連携</h3>
+              <div class="detail-coords-row">
+                <span class="detail-coords-text" id="detail-coords-text"></span>
+                <button type="button" class="btn btn-secondary btn-sm" id="detail-copy-coords-btn">
+                  座標コピー
+                </button>
+              </div>
+              <div class="detail-links-grid" style="margin-top: 8px;">
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="detail-gmaps-link">
+                  Google マップで開く ↗
+                </a>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="detail-streetview-link">
+                  ストリートビュー ↗
+                </a>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="detail-show-work-route-btn" style="width: 100%; margin-top: 8px;">
+                この作品の全聖地＆巡礼ルートを地図で見る
+              </button>
+            </div>
+
+            <div id="detail-same-work-wrap" hidden>
+              <h3 class="detail-block-title">同じ作品の他スポット</h3>
+              <div class="same-work-list" id="detail-same-work-list"></div>
+            </div>
+
+            <div>
+              <h3 class="detail-block-title">わたしの巡礼メモ（ブラウザ保存）</h3>
+              <textarea
+                id="detail-memo-input"
+                class="detail-memo-input"
+                placeholder="訪問日・撮りたいアングル・周辺の聖地グルメなどをメモできます…"
+              ></textarea>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SPONSOR BANNER 1: HisatorNotebook (PR)
+         ==================================================================== -->
+    <aside class="sponsor-section" id="sponsor-mid" aria-label="スポンサー広告：HisatorNotebook">
+      <div class="container">
+        <div class="sponsor-banner">
+          <div class="sponsor-logo-wrap">
+            <img
+              class="sponsor-logo"
+              src="./assets/hisator-logo.png"
+              width="68"
+              height="68"
+              alt="HisatorNotebook 公式アイコン"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="sponsor-pr-badge">PR · 広告</span>
+          </div>
+
+          <div>
+            <p class="sponsor-eyebrow">ALL-IN-ONE AI WORKSPACE · Windows / Android</p>
+            <h2 class="sponsor-title">
+              聖地巡礼のルート計画・旅のしおりPDF・アニメ感想ノートを、マインドマップとAIで1つに。
+            </h2>
+            <p class="sponsor-desc">
+              <strong>HisatorNotebook</strong> は、階層マインドマップ・ノート・PDF直接ペン書き込み・Office / Markdown編集・広告なしの集中動画プレイヤー・3大AI（ChatGPT / Gemini / Claude）＆3大 AI CLI 連携を1つに統合したオールインワン・ワークスペース。複数の聖地を巡る旅行計画や撮影カット一覧、作品考察の整理にも最適です。
+            </p>
+            <ul class="sponsor-features">
+              <li>階層マインドマップ ＆ 全体ミニマップ</li>
+              <li>PDF ペン書込 / Markdown 旅のしおり</li>
+              <li>2分割・4画面分割ワークスペース</li>
+              <li>広告なし集中動画プレイヤー</li>
+              <li>3大AI ＆ 3大 AI CLI 連携</li>
+            </ul>
+          </div>
+
+          <div class="sponsor-cta">
+            <a
+              class="btn btn-primary"
+              id="ad-mid-cta"
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              HisatorNotebook 公式サイトを見る ↗
+            </a>
+            <span class="sponsor-platform-note">Windows 10/11 · Android 8.0+ · 30言語対応</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         WORKS DIRECTORY SECTION
+         ==================================================================== -->
+    <section class="content-section" id="works-directory" aria-labelledby="works-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">WORKS INDEX &amp; PILGRIMAGE ROUTES</p>
+            <h2 class="section-title" id="works-heading">作品別・聖地巡礼ルートガイド</h2>
+            <p class="section-lead">
+              気になるアニメ・漫画・劇場版を選ぶと、その作品の収録スポットだけを地図上に抽出し、おすすめ巡礼ルートをライン表示します。
+            </p>
+          </div>
+          <div class="works-toolbar">
+            <button type="button" class="btn btn-primary btn-sm works-filter-btn is-active" data-works-filter="all">全作品</button>
+            <button type="button" class="btn btn-secondary btn-sm works-filter-btn" data-works-filter="multi">複数スポット（ルート対応）</button>
+            <button type="button" class="btn btn-secondary btn-sm works-filter-btn" data-works-filter="manga">漫画原作</button>
+            <button type="button" class="btn btn-secondary btn-sm works-filter-btn" data-works-filter="movie">劇場版</button>
+          </div>
+        </div>
+
+        <div class="works-grid" id="works-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PILGRIMAGE STAMP BOOK & REGIONAL TRACKER + ETIQUETTE
+         ==================================================================== -->
+    <section class="content-section content-section-alt" id="stampbook-section" aria-labelledby="stampbook-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">MY SEICHI STAMP BOOK</p>
+            <h2 class="section-title" id="stampbook-heading">巡礼手帳・エリア制覇トラッカー</h2>
+            <p class="section-lead">
+              訪れた聖地を「巡礼済み」、これから行きたい場所を「行きたい」に記録できます。記録はお使いのブラウザに自動保存され、JSONファイルとしてバックアップ・復元も可能です。
+            </p>
+          </div>
+        </div>
+
+        <div class="stampbook-grid">
+          <div class="stampbook-panel">
+            <div class="stampbook-stats-row">
+              <div class="stamp-stat-box">
+                <span class="stamp-stat-label">巡礼済みスポット</span>
+                <span class="stamp-stat-num is-visited" id="sb-visited-total">0</span>
+              </div>
+              <div class="stamp-stat-box">
+                <span class="stamp-stat-label">行きたいリスト</span>
+                <span class="stamp-stat-num is-want" id="sb-want-total">0</span>
+              </div>
+              <div class="stamp-stat-box">
+                <span class="stamp-stat-label">全体制覇率</span>
+                <span class="stamp-stat-num" id="sb-conquest-rate">0%</span>
+              </div>
+            </div>
+
+            <div class="region-progress-list" id="region-progress-list"></div>
+
+            <div class="stampbook-actions-bar">
+              <button type="button" class="btn btn-secondary btn-sm" id="export-stamps-btn">
+                巡礼記録を書き出し (JSON)
+              </button>
+              <label class="btn btn-secondary btn-sm" for="import-stamps-input" style="cursor: pointer;">
+                記録を読み込み
+              </label>
+              <input type="file" id="import-stamps-input" accept="application/json" hidden />
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-stamps-btn">
+                記録を初期化
+              </button>
+            </div>
+          </div>
+
+          <div class="stampbook-panel">
+            <div class="my-stamps-tabs">
+              <button type="button" class="btn btn-primary btn-sm" id="sb-tab-visited">巡礼済み</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sb-tab-want">行きたい</button>
+            </div>
+            <div class="my-stamps-list" id="my-stamps-list"></div>
+          </div>
+        </div>
+
+        <!-- Pilgrimage Etiquette Guide -->
+        <div id="etiquette-guide" style="margin-top: 44px;">
+          <p class="section-kicker">PILGRIMAGE ETIQUETTE</p>
+          <h2 class="section-title" style="font-size: 22px;">気持ちよく聖地巡礼を楽しむための4つの約束</h2>
+          <div class="etiquette-grid">
+            <article class="etiquette-card">
+              <div class="etiquette-num">01 / RESPECT RESIDENTS</div>
+              <h3>住民の生活とプライバシーを守る</h3>
+              <p>聖地の多くは地域の方々が暮らす住宅街・通学路・商店街です。早朝や夜間の大声、私有地への侵入、表札や住民の顔が写り込む撮影は避けましょう。</p>
+            </article>
+            <article class="etiquette-card">
+              <div class="etiquette-num">02 / TRAFFIC SAFETY</div>
+              <h3>踏切・道路・駅では安全第一</h3>
+              <p>踏切内や車道へはみ出しての撮影は大変危険です。必ず歩道・安全地帯から撮影し、通勤通学者や車両の通行を妨げないようにしましょう。</p>
+            </article>
+            <article class="etiquette-card">
+              <div class="etiquette-num">03 / SCHOOLS &amp; SHRINES</div>
+              <h3>学校への無断立入厳禁・寺社の作法</h3>
+              <p>モデルとなった現役の学校敷地内への立ち入りや生徒の撮影は厳禁です。神社・寺院ではまず感謝を込めて参拝し、奉納絵馬の個人情報保護にも配慮しましょう。</p>
+            </article>
+            <article class="etiquette-card">
+              <div class="etiquette-num">04 / SUPPORT LOCAL</div>
+              <h3>地元のお店・グルメを楽しもう</h3>
+              <p>商店街で買い物をしたり、ご当地グルメや温泉を楽しむことが聖地の街への一番の応援になります。お店の方への感謝とゴミの持ち帰りを忘れずに。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SPONSOR BANNER 2: Compact PR Strip before Footer
+         ==================================================================== -->
+    <aside class="sponsor-strip-section" id="sponsor-footer" aria-label="スポンサー広告：HisatorNotebook">
+      <div class="container">
+        <div class="sponsor-strip">
+          <div class="sponsor-strip-left">
+            <img
+              src="./assets/hisator-logo.png"
+              alt="HisatorNotebook"
+              class="sponsor-strip-logo"
+              width="44"
+              height="44"
+              loading="lazy"
+            />
+            <div class="sponsor-strip-copy">
+              <span class="sponsor-pr-badge" style="margin-bottom: 3px;">PR · スポンサー</span>
+              <strong>HisatorNotebook — マップもノートも動画も、思考を1つの画面に。</strong>
+              <p>Windows / Android 対応。マインドマップ・PDF書き込み・4画面分割・AI連携で、旅行計画から日々の学びまで軽快に整理。</p>
+            </div>
+          </div>
+          <a
+            href="https://hisator-notebook.com/"
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            class="btn btn-primary"
+            id="ad-footer-cta"
+          >
+            hisator-notebook.com を開く ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER WITH LIVE VISITOR COUNTER
+       ====================================================================== -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="./" class="brand" aria-label="アニメ・漫画 聖地巡礼マップ トップへ戻る">
+            <img src="./favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+            <div class="brand-titles">
+              <span class="brand-title">聖地巡礼マップ</span>
+              <span class="brand-sub">Anime &amp; Manga Seichi Atlas</span>
+            </div>
+          </a>
+          <p class="footer-brand-desc">
+            日本全国（北海道〜沖縄）および海外の名作アニメ・漫画・劇場版の聖地（ロケ地・舞台モデル）を地図上で一覧・検索できる無料ガイドサイトです。
+          </p>
+          <p class="footer-disclaimer">
+            ※ 掲載している作品名・スポット情報はファン向けの観光・巡礼ガイドを目的としたものであり、各作品の著作権・商標権は各原作者・制作委員会・出版社に帰属します。現地施設の営業時間・公開状況・運航情報はお出かけ前に公式サイト等でご確認ください。地図タイル提供：OpenStreetMap / 国土地理院。
+          </p>
+        </div>
+
+        <!-- Live Visitor Counter Panel -->
+        <section class="visitor-counter-card" id="visitor-counter-panel" aria-label="来客数カウンター">
+          <div class="vc-header">
+            <h2 class="vc-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              来客数カウンター
+            </h2>
+            <span class="vc-status">
+              <span class="vc-dot" id="vc-status-dot" aria-hidden="true"></span>
+              <span id="vc-status-text">集計中…</span>
+            </span>
+          </div>
+
+          <div class="vc-metrics">
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">累計来客数</span>
+              <span class="vc-metric-val is-accent" id="footer-visitor-total">------</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">本日の来客数 (JST)</span>
+              <span class="vc-metric-val" id="footer-visitor-today">--</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">あなたの訪問</span>
+              <span class="vc-metric-val" id="footer-visitor-personal">1 回目</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Anime &amp; Manga Seichi Atlas. Published on GitHub Pages.</span>
+        <div class="footer-links">
+          <a href="#map-section">地図トップ</a>
+          <a href="#works-directory">作品別ガイド</a>
+          <a href="#stampbook-section">巡礼手帳</a>
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+          <a href="https://github.com/PG-Darksan/anime-seichi-map" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="./js/data-spots.js"></script>
+  <script src="./js/visitor-counter.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
