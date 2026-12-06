@@ -777,7 +777,7 @@
     } else {
       state.records.visited[spotId] = new Date().toISOString();
       delete state.records.want[spotId];
-      showToast(`「${spot.name}」を巡礼済みに記録しました！`);
+      showToast(`「${spot.name}」を巡礼済みに記録しました`);
     }
     saveRecords();
     updateDetailStampButtons(spotId);
