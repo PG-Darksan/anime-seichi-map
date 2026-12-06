@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anime-seichi-map.hisator-notebook.com/
+Sitemap: https://anime-seichi-map.hisator-notebook.com/sitemap.xml
