@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pg-darksan.github.io/anime-seichi-map/
+Sitemap: https://anime-seichi-map.hisator-notebook.com/

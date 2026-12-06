@@ -2,7 +2,7 @@
 
 日本全国（北海道〜沖縄）および海外の名作アニメ・漫画・劇場版の聖地（ロケ地・舞台モデル）をインタラクティブ地図で探索できるWebサイトです。
 
-- **公開URL（GitHub Pages）**: https://pg-darksan.github.io/anime-seichi-map/
+- **公開URL（GitHub Pages）**: https://anime-seichi-map.hisator-notebook.com/
 
 ## 主な機能
 
